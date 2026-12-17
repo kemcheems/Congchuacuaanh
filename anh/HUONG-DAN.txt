@@ -1,0 +1,12 @@
+BỎ ẢNH VÀO THƯ MỤC NÀY, ĐẶT TÊN ĐÚNG NHƯ SAU:
+
+Trang 1 - Sinh nhật:   sinhnhat1.jpg  sinhnhat2.jpg  sinhnhat3.jpg  sinhnhat4.jpg
+Trang 2 - Kỷ niệm:     kyniem1.jpg    kyniem2.jpg    kyniem3.jpg    kyniem4.jpg
+Trang 3 - Giáng sinh:  giangsinh1.jpg giangsinh2.jpg giangsinh3.jpg giangsinh4.jpg
+
+Nhạc nền:
+- Sinh nhật và Giáng sinh: thiệp tự phát "Happy Birthday" và "We Wish You a Merry Christmas", không cần file.
+- Kỷ niệm (và trang Quà): bỏ bài hát của bạn vào đây, đặt tên nhac.mp3
+
+- Ảnh dọc (tỉ lệ 4:5) sẽ đẹp nhất. Ảnh .png thì sửa đuôi trong phần CAU_HINH ở đầu file index.html.
+- Tên người yêu, tên bạn, ngày bắt đầu yêu, 3 lời chúc và chú thích ảnh: sửa trong CAU_HINH ở đầu file index.html.
