@@ -130,7 +130,7 @@ body[data-theme=cover] .bg-cover,body[data-theme=bday] .bg-bday,body[data-theme=
 .garland .hh{transform-box:fill-box;transform-origin:50% 0;animation:swing 3s ease-in-out infinite alternate}
 @keyframes swing{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
 .hballoon{position:absolute;height:auto;overflow:visible;animation:bob var(--t,6s) ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(0,0,0,.2))}
-.bokeh{position:absolute;border-radius:50%;filter:blur(6px);animation:drift var(--t,12s) ease-in-out infinite alternate}
+.bokeh{position:absolute;border-radius:50%;animation:drift var(--t,12s) ease-in-out infinite alternate}
 @keyframes drift{from{transform:translate(0,0)}to{transform:translate(var(--dx,30px),var(--dy,-40px))}}
 /* giáng sinh */
 .aurora{position:absolute;left:-10%;right:-10%;top:4%;height:34vh;opacity:.35;filter:blur(30px);
@@ -205,8 +205,8 @@ body[data-theme=cover] .bg-cover,body[data-theme=bday] .bg-bday,body[data-theme=
 .bday .name{color:#b5507a}
 .bday .ph-head{color:#d6336c}
 .bday .ph::before{content:'';position:absolute;top:-2.4cqw;left:50%;width:14cqw;height:4.6cqw;transform:translateX(-50%) rotate(-4deg);background:rgba(255,214,120,.8);box-shadow:0 .3cqw .5cqw rgba(0,0,0,.1);z-index:2}
-.cake-btn{height:100%;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.cake-btn svg{pointer-events:none;filter:drop-shadow(0 2cqw 2cqw rgba(0,0,0,.18))}
+.cake-btn{height:100%;display:flex;align-items:center;justify-content:center}
+.cake-btn svg{pointer-events:none}
 .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flicker .14s ease-in-out infinite alternate;transition:opacity .3s}
 .flame:nth-of-type(2n){animation-duration:.18s}
 @keyframes flicker{from{transform:scale(1,1) rotate(-3deg)}to{transform:scale(.88,1.12) rotate(3deg)}}
@@ -239,11 +239,24 @@ body[data-theme=cover] .bg-cover,body[data-theme=bday] .bg-bday,body[data-theme=
 .tstar{transform-box:fill-box;transform-origin:center;animation:glowstar 2s ease-in-out infinite}
 @keyframes glowstar{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
 
-/* ---------- Micro thổi nến ---------- */
 .bday .art{position:relative}
-#flames{transform-box:fill-box;transform-origin:50% 100%;transition:transform .08s}
-.mic-meter{display:none;position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:34cqw;height:1.4cqw;border-radius:1cqw;background:rgba(214,51,108,.15);overflow:hidden}
-.mic-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd166,#d6336c);transition:width .08s}
+
+/* ---------- Mượt hơn: chỉ chạy hiệu ứng của nền đang hiện, tạm dừng khi đang lật trang ---------- */
+.bg{visibility:hidden;transition:opacity 1.2s ease,visibility 0s linear 1.2s}
+body[data-theme=cover] .bg-cover,body[data-theme=bday] .bg-bday,body[data-theme=love] .bg-love,
+body[data-theme=xmas] .bg-xmas,body[data-theme=gift] .bg-gift{visibility:visible;transition-delay:0s}
+.bg *{animation-play-state:paused}
+body[data-theme=cover] .bg-cover *,body[data-theme=bday] .bg-bday *,body[data-theme=love] .bg-love *,
+body[data-theme=xmas] .bg-xmas *,body[data-theme=gift] .bg-gift *{animation-play-state:running}
+body.flipping .bg *,body.flipping .page *,body.flipping .cat *{animation-play-state:paused!important}
+@media (pointer:coarse),(max-width:700px){
+  /* điện thoại: bỏ các bộ lọc nặng (blur, đổ bóng, hòa trộn) */
+  .page *:not(.plan-body),.cat,.hballoon{filter:none!important}
+  .aurora{filter:none;opacity:.18}
+  .beam{mix-blend-mode:normal;opacity:.7}
+  .nav,.music{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(30,14,40,.78)!important}
+  #bookWrap::after{filter:none}
+}
 
 /* ---------- Quà: vé mời ---------- */
 body[data-theme=gift] .bg-gift{opacity:1}
@@ -475,7 +488,7 @@ body[data-theme=bday] .cat-bday,body[data-theme=love] .cat-love,body[data-theme=
           <h2 class="title">Chúc Mừng Sinh Nhật</h2>
           <p class="name" data-text="tenNguoiYeu"></p>
           <div class="art">
-            <button class="cake-btn" id="cakeBtn" aria-label="Thổi nến">
+            <div class="cake-btn">
               <svg id="cake" viewBox="0 0 240 220">
                 <defs>
                   <radialGradient id="glow"><stop offset="0" stop-color="#ffd76a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient>
@@ -511,10 +524,8 @@ body[data-theme=bday] .cat-bday,body[data-theme=love] .cat-love,body[data-theme=
                 <circle class="smoke" cx="120" cy="24" r="5" fill="#ccc"/>
                 <circle class="smoke" cx="150" cy="28" r="5" fill="#ccc"/>
               </svg>
-            </button>
-            <span class="mic-meter" id="micMeter"><i></i></span>
+            </div>
           </div>
-          <p class="hint" id="cakeHint">Chạm vào bánh để thổi nến & ước nhé 🕯️</p>
           <p class="wish" data-text="loiChucSinhNhat"></p>
           <p class="sign">— <span data-text="tenMinh"></span> ❤</p>
           <span class="pno">1</span>
@@ -906,7 +917,8 @@ body[data-theme=bday] .cat-bday,body[data-theme=love] .cat-love,body[data-theme=
 
   /* ---------- hiệu ứng hạt ---------- */
   const cv = $('#fx'), ctx = cv.getContext('2d');
-  const DPR = Math.min(2, devicePixelRatio || 1);
+  const LOW = matchMedia('(pointer:coarse)').matches || innerWidth < 700;   // điện thoại / máy tính bảng
+  const DPR = LOW ? 1 : Math.min(2, devicePixelRatio || 1);
   let W = innerWidth, H = innerHeight, theme = 'cover';
   const parts = [];
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -944,7 +956,7 @@ body[data-theme=bday] .cat-bday,body[data-theme=love] .cat-love,body[data-theme=
     ctx.bezierCurveTo(x + s * .5, y, x, y, x, y + s * .3);
     ctx.fill();
   }
-  let firstFill = true;
+  let firstFill = true, flipping = false;
   function frame() {
     const want = TYPE[theme];
     if (firstFill) { for (let i = 0; i < TARGET[want]; i++) parts.push(ambient(want, true)); firstFill = false; }
@@ -970,10 +982,14 @@ body[data-theme=bday] .cat-bday,body[data-theme=love] .cat-love,body[data-theme=
         ctx.beginPath(); ctx.ellipse(0, 0, p.w / 2 * Math.abs(Math.cos(p.ph * 2)) + 1, p.h / 2, 0, 0, 6.283); ctx.fill(); ctx.restore();
       }
       else if (p.k === 'snow') { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.283); ctx.fill(); }
-      else { ctx.fillStyle = p.c; ctx.shadowColor = p.c; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0; }
+      else {   // đốm sáng: vầng mờ + lõi (nhẹ hơn shadowBlur)
+        ctx.fillStyle = p.c;
+        ctx.globalAlpha *= .25; ctx.beginPath(); ctx.arc(p.x, p.y, p.s * 3, 0, 6.283); ctx.fill();
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.a)); ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.283); ctx.fill();
+      }
     }
     ctx.globalAlpha = 1;
-    const target = want === 'snow' && W < 600 ? 80 : TARGET[want];
+    const target = LOW ? Math.round((want === 'snow' ? 70 : TARGET[want]) * (flipping ? .5 : 1)) : TARGET[want];
     for (; n < target; n++) parts.push(ambient(want, false));
     requestAnimationFrame(frame);
   }
@@ -987,68 +1003,6 @@ body[data-theme=bday] .cat-bday,body[data-theme=love] .cat-love,body[data-theme=
 
   /* chạm vào nền ngoài sách → bung hiệu ứng */
   $('#stage').addEventListener('click', e => { if (!e.target.closest('#book')) burst(e.clientX, e.clientY, 24); });
-
-  /* ---------- bánh kem: thổi nến bằng micro ---------- */
-  const cake = $('#cake'), hint = $('#cakeHint'), meter = $('#micMeter'), flames = $('#flames');
-  const HINT0 = 'Chạm vào bánh, ước một điều rồi thổi nến nhé 🕯️';
-  hint.textContent = HINT0;
-  let mic = null;
-  function stopMic() {
-    if (!mic) return;
-    cancelAnimationFrame(mic.raf);
-    mic.stream.getTracks().forEach(t => t.stop());
-    mic.ctx.close().catch(() => {});
-    mic = null;
-    Music.duck(false);
-    meter.style.display = 'none';
-    flames.style.transform = '';
-  }
-  function blowOut() {
-    stopMic();
-    cake.classList.add('out');
-    const r = cake.getBoundingClientRect();
-    burst(r.left + r.width / 2, r.top + r.height * .15, 150);
-    setTimeout(() => burst(r.left + r.width * .2, r.top, 50), 250);
-    setTimeout(() => burst(r.left + r.width * .8, r.top, 50), 450);
-    hint.textContent = '🎉 Điều ước của em sẽ thành sự thật!';
-  }
-  async function startMic() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-      const actx = new (window.AudioContext || window.webkitAudioContext)();
-      const an = actx.createAnalyser();
-      an.fftSize = 1024;
-      actx.createMediaStreamSource(stream).connect(an);
-      const buf = new Float32Array(an.fftSize);
-      mic = { stream, ctx: actx, raf: 0 };
-      Music.duck(true);
-      meter.style.display = 'block';
-      let loud = 0;
-      const tick = () => {
-        if (!mic) return;
-        an.getFloatTimeDomainData(buf);
-        let s = 0;
-        for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
-        const v = Math.min(1, Math.sqrt(s / buf.length) * 5);
-        meter.firstElementChild.style.width = (v * 100) + '%';
-        flames.style.transform = `skewX(${-v * 28}deg) scaleY(${1 - v * .4})`;
-        loud = v > .6 ? loud + 1 : Math.max(0, loud - 1);
-        if (loud > 8) { blowOut(); return; }
-        mic.raf = requestAnimationFrame(tick);
-      };
-      tick();
-      return true;
-    } catch (err) { return false; }
-  }
-  $('#cakeBtn').addEventListener('click', async e => {
-    e.stopPropagation();
-    if (cake.classList.contains('out')) { cake.classList.remove('out'); hint.textContent = HINT0; return; }
-    if (mic) { blowOut(); return; }           // đang nghe mà chạm lần nữa → tắt nến luôn
-    hint.textContent = '🎤 Cho phép dùng micro rồi thổi nhé…';
-    if (await startMic()) hint.textContent = '🌬️ Thổi mạnh vào micro đi! (hoặc chạm bánh lần nữa)';
-    else blowOut();                            // không có micro → chạm là tắt nến
-  });
 
   /* ---------- nhạc nền theo chủ đề ----------
      bday/cover: Happy Birthday (hộp nhạc) · xmas: We Wish You a Merry Christmas · love/gift: file tự thêm */
@@ -1469,11 +1423,33 @@ body[data-theme=bday] .cat-bday,body[data-theme=love] .cat-love,body[data-theme=
     pf = new St.PageFlip(bookEl, {
       width: D.pw, height: D.ph, size: 'fixed',
       showCover: true, usePortrait: !D.land,
-      drawShadow: true, maxShadowOpacity: .55, flippingTime: 1000,
-      mobileScrollSupport: false, showPageCorners: true, startPage,
+      drawShadow: true, maxShadowOpacity: LOW ? .4 : .55, flippingTime: LOW ? 700 : 900,
+      mobileScrollSupport: false, showPageCorners: !LOW, swipeDistance: 20, startPage,
     });
     pf.loadFromHTML(PAGES);
     pf.on('flip', e => onPage(e.data));
+    // đang kéo / lật trang → tạm dừng hiệu ứng phụ để trang lật mượt
+    pf.on('changeState', e => { flipping = e.data !== 'read'; document.body.classList.toggle('flipping', flipping); });
+    // Thư viện bỏ qua cú vuốt bắt đầu trên nút (ảnh). Ảnh phủ gần kín trang trên điện thoại,
+    // nên tự nhận cú vuốt ngang trên ảnh để lật trang; chạm nhẹ vẫn mở ảnh to như cũ.
+    let sw = null;
+    const swStart = (x, y, t) => { sw = t.closest && t.closest('#book .ph') ? { x, y, at: Date.now() } : null; };
+    const swEnd = (x, y) => {
+      if (!sw) return;
+      const dx = x - sw.x, dy = y - sw.y, dt = Date.now() - sw.at;
+      sw = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3 && dt < 900) {
+        swiped = Date.now();
+        dx < 0 ? pf.flipNext() : pf.flipPrev();
+      }
+    };
+    let swiped = 0;
+    bookEl.addEventListener('touchstart', e => { const t = e.changedTouches[0]; swStart(t.clientX, t.clientY, e.target); }, { passive: true, capture: true });
+    bookEl.addEventListener('touchend', e => { const t = e.changedTouches[0]; swEnd(t.clientX, t.clientY); }, { passive: true, capture: true });
+    bookEl.addEventListener('mousedown', e => swStart(e.clientX, e.clientY, e.target), true);
+    addEventListener('mouseup', e => swEnd(e.clientX, e.clientY), true);
+    // vừa vuốt xong thì không mở ảnh to
+    bookEl.addEventListener('click', e => { if (Date.now() - swiped < 400 && e.target.closest('.ph')) { e.stopPropagation(); e.preventDefault(); } }, true);
     onPage(pf.getCurrentPageIndex());
     $('#prev').onclick = () => pf.flipPrev();
     $('#next').onclick = () => pf.flipNext();
